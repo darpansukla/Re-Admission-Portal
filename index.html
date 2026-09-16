@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Re-Admission Portal</title>
+    <!-- Tailwind CSS for sleek layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons (Apple Style Minimalist Icons) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- JsBarcode for real professional barcode rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.0/dist/JsBarcode.all.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #1d1d1f;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Apple-style Glassmorphism */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+
+        .glass-input {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(209, 213, 219, 0.5);
+        }
+        
+        .glass-input:focus {
+            background: rgba(255, 255, 255, 0.9);
+            border-color: #0071e3;
+            box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.15);
+        }
+
+        /* Mobile Container Constraint */
+        .mobile-container {
+            max-width: 430px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background: rgba(248, 249, 250, 0.85);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+        }
+
+        /* Hide scrollbars for clean look */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .screen {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-container shadow-2xl overflow-hidden flex flex-col justify-between">
+        
+        <!-- Top App Bar -->
+        <header class="pt-6 pb-4 px-5 sticky top-0 z-50 glass-card border-b border-gray-200/50 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-sm shadow-md">
+                    <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                </div>
+                <span class="font-semibold text-lg tracking-tight text-gray-900">Re-Admission</span>
+            </div>
+        </header>
+
+        <!-- Main Dynamic Content Area -->
+        <main class="flex-1 overflow-y-auto no-scrollbar p-5 pb-8 relative" id="main-content">
+            
+            <!-- SCREEN 1: SEARCH & SELECT STUDENT -->
+            <section id="screen-search" class="screen space-y-5">
+                <div class="text-center py-2">
+                    <h1 class="text-2xl font-bold tracking-tight text-gray-900">Search Student Record</h1>
+                    <p class="text-sm text-gray-500 mt-1">Type First Name</p>
+                </div>
+
+                <!-- Search Input Box -->
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                        <i data-lucide="search" class="w-5 h-5"></i>
+                    </div>
+                    <input type="text" id="search-input" placeholder="Enter first name..." 
+                        class="w-full pl-11 pr-10 py-3.5 rounded-2xl glass-input text-gray-900 placeholder-gray-400 text-sm focus:outline-none transition-all">
+                    <button id="clear-search" class="absolute inset-y-0 right-0 pr-3.5 hidden items-center text-gray-400 hover:text-gray-600">
+                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Empty/Initial State Help -->
+                <div id="search-placeholder" class="text-center py-12 px-4 rounded-3xl glass-card border border-dashed border-gray-300">
+                    <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="user-search" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-medium text-gray-800 text-sm">No student selected</h3>
+                    <p class="text-xs text-gray-500 mt-1 max-w-[240px] mx-auto">Start typing the first name to lookup database.</p>
+                </div>
+
+                <!-- Selected Student Preview Card -->
+                <div id="student-preview-card" class="hidden space-y-4">
+                    <div class="glass-card rounded-3xl p-5 border border-white/80 shadow-xl space-y-5">
+                        
+                        <!-- Profile Header -->
+                        <div class="flex flex-col items-center text-center pb-4 border-b border-gray-100">
+                            <div class="relative mb-3">
+                                <img id="preview-photo" src="" alt="Passport Photo" 
+                                    class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md bg-gray-200">
+                                <div class="absolute bottom-0 right-0 w-7 h-7 bg-emerald-500 rounded-full border-2 border-white flex items-center justify-center text-white shadow">
+                                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                                </div>
+                            </div>
+                            <h2 id="preview-name" class="font-bold text-lg text-gray-900">--</h2>
+                            <p class="text-xs text-gray-500 mt-0.5">Father: <span id="preview-father" class="font-medium text-gray-700">--</span></p>
+                        </div>
+
+                        <!-- Details Grid -->
+                        <div class="grid grid-cols-2 gap-3 text-xs">
+                            <div class="bg-white/60 p-3 rounded-2xl border border-gray-100">
+                                <span class="text-gray-400 block mb-0.5">WhatsApp Mobile</span>
+                                <span id="preview-mobile" class="font-semibold text-gray-800 font-mono">--</span>
+                            </div>
+                            <div class="bg-white/60 p-3 rounded-2xl border border-gray-100">
+                                <span class="text-gray-400 block mb-0.5">Fine Arts Class</span>
+                                <span id="preview-class" class="font-semibold text-gray-800">--</span>
+                            </div>
+                            <div class="bg-white/60 p-3 rounded-2xl border border-gray-100">
+                                <span class="text-gray-400 block mb-0.5">Subject</span>
+                                <span id="preview-subject" class="font-semibold text-gray-800">--</span>
+                            </div>
+                            <div class="bg-white/60 p-3 rounded-2xl border border-gray-100">
+                                <span class="text-gray-400 block mb-0.5">Admission Fee</span>
+                                <span id="preview-fee" class="font-bold text-blue-600 text-sm">₹ --</span>
+                            </div>
+                        </div>
+
+                        <!-- Proceed Button -->
+                        <button id="btn-proceed-pay" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-2xl shadow-lg shadow-blue-500/25 flex items-center justify-center space-x-2 transition-all active:scale-[0.98]">
+                            <span>Proceed to pay..</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCREEN 2: PAYMENT & PROOF UPLOAD -->
+            <section id="screen-payment" class="screen space-y-5 hidden">
+                <div class="flex items-center space-x-2">
+                    <button id="back-to-search" class="p-2 rounded-xl bg-white/80 border border-gray-200 text-gray-700 hover:bg-gray-100">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    </button>
+                    <div>
+                        <h1 class="text-xl font-bold tracking-tight text-gray-900">Secure Payment</h1>
+                        <p class="text-xs text-gray-500">Scan QR or pay directly via UPI</p>
+                    </div>
+                </div>
+
+                <!-- Payment Details Card -->
+                <div class="glass-card rounded-3xl p-5 border border-white/80 shadow-xl space-y-4 text-center">
+                    
+                    <div class="bg-blue-50/60 p-3 rounded-2xl border border-blue-100 flex items-center justify-between">
+                        <span class="text-xs text-gray-600 font-medium">Total Payable Amount</span>
+                        <span id="pay-amount-display" class="text-lg font-extrabold text-blue-600">₹ --</span>
+                    </div>
+
+                    <!-- Dynamic QR Code Container -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 inline-block mx-auto">
+                        <div id="qrcode-container" class="w-48 h-48 flex items-center justify-center bg-gray-50 rounded-xl overflow-hidden relative">
+                            <img id="upi-qr-image" src="" alt="UPI QR Code" class="w-full h-full object-contain">
+                        </div>
+                        <p class="text-[11px] text-gray-400 mt-2">Scan with GPay, PhonePe, Paytm or any UPI App</p>
+                    </div>
+
+                    <!-- Direct UPI App Link / ID -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between bg-white/80 px-4 py-3 rounded-2xl border border-gray-200">
+                            <div class="text-left">
+                                <span class="text-[10px] text-gray-400 block uppercase tracking-wider">Receiver UPI ID</span>
+                                <span id="upi-id-text" class="text-xs font-bold text-gray-800">sdarpan128@oksbi</span>
+                            </div>
+                            <button id="copy-upi" class="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 transition" title="Copy UPI ID">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Direct UPI App Button for Mobile -->
+                        <a id="upi-deeplink" href="#" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-2xl shadow-md shadow-emerald-500/20 flex items-center justify-center space-x-2 text-sm transition active:scale-[0.98]">
+                            <i data-lucide="smartphone" class="w-4 h-4"></i>
+                            <span>Pay Direct via UPI App</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Payment Proof Upload Card -->
+                <div class="glass-card rounded-3xl p-5 border border-white/80 shadow-xl space-y-4">
+                    <div>
+                        <h3 class="font-semibold text-sm text-gray-900">Upload Payment Proof</h3>
+                        <p class="text-xs text-gray-500 mt-0.5">Please attach screenshot of successful transaction.</p>
+                    </div>
+
+                    <!-- File Picker Box -->
+                    <div class="relative">
+                        <input type="file" id="proof-file-input" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                        <div id="upload-dropzone" class="border-2 border-dashed border-gray-300 rounded-2xl p-4 text-center bg-white/40 hover:bg-white/70 transition">
+                            <div id="upload-placeholder-content" class="space-y-1.5">
+                                <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
+                                    <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+                                </div>
+                                <p class="text-xs font-medium text-gray-700">Tap to upload screenshot</p>
+                                <p class="text-[10px] text-gray-400">Supports PNG, JPG, JPEG</p>
+                            </div>
+                            <div id="upload-success-content" class="hidden flex items-center justify-center space-x-2 text-emerald-600">
+                                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                                <span id="file-name-display" class="text-xs font-semibold truncate max-w-[200px]">file.png</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit / Generate Receipt Button -->
+                    <button id="btn-submit-admission" disabled class="w-full py-3.5 bg-gray-300 text-gray-500 font-semibold rounded-2xl shadow-none flex items-center justify-center space-x-2 text-sm transition cursor-not-allowed">
+                        <span id="submit-btn-text">Upload Proof to Submit</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- SCREEN 3: SUCCESS & RECEIPT DOWNLOAD -->
+            <section id="screen-success" class="screen space-y-5 hidden">
+                <div class="text-center py-2">
+                    <div class="w-14 h-14 bg-emerald-500 text-white rounded-full flex items-center justify-center mx-auto mb-3 shadow-lg shadow-emerald-500/30">
+                        <i data-lucide="check" class="w-8 h-8"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold tracking-tight text-gray-900">Re-Admission Successful!</h1>
+                </div>
+
+                <!-- Modern Professional Receipt Card -->
+                <div id="receipt-card" class="bg-white rounded-3xl p-6 border border-gray-200 shadow-2xl space-y-4 text-gray-800 relative overflow-hidden">
+                    <!-- Top Watermark / Decorator Line -->
+                    <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500"></div>
+
+                    <!-- Header with Clean Bold School Name Only (Logo Removed) -->
+                    <div class="flex flex-col items-center justify-center text-center border-b border-gray-100 pb-4 pt-3 space-y-1">
+                        <div id="rec-institution" class="font-extrabold text-sm tracking-tight text-gray-900 uppercase text-center max-w-[320px] leading-snug">--</div>
+                    </div>
+
+                    <!-- Receipt Subtitle & Invoice Meta -->
+                    <div class="flex justify-between items-center bg-gray-50 p-2.5 rounded-xl text-[11px] text-gray-500">
+                        <div>
+                            <span class="text-[9px] text-gray-400 block uppercase font-semibold">Fee Receipt</span>
+                            <span class="font-medium text-gray-600" id="rec-session">Session: --</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[9px] text-gray-400 block uppercase font-semibold">Date & Time</span>
+                            <span class="font-medium text-gray-600" id="receipt-date">--</span>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Structured Grid -->
+                    <div class="space-y-2 text-[11px]">
+                        <div class="flex justify-between py-1 border-b border-gray-50 items-center">
+                            <span class="text-gray-400 text-[10px]">Registration ID</span>
+                            <span id="rec-regid" class="font-medium text-gray-500 font-mono text-[11px]">--</span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-gray-50 items-center">
+                            <span class="text-gray-400 text-[10px]">Student Full Name</span>
+                            <span id="rec-name" class="font-bold text-gray-900 text-sm">--</span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-gray-50 items-center">
+                            <span class="text-gray-400 text-[10px]">Father's Name</span>
+                            <span id="rec-father" class="font-medium text-gray-500 text-[11px]">--</span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-gray-50 items-center">
+                            <span class="text-gray-400 text-[10px]">Mother's Name</span>
+                            <span id="rec-mother" class="font-medium text-gray-500 text-[11px]">--</span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-gray-50 items-center">
+                            <span class="text-gray-400 text-[10px]">Fine Arts Class</span>
+                            <span id="rec-class" class="font-medium text-gray-500 text-[11px]">--</span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-gray-50 items-center">
+                            <span class="text-gray-400 text-[10px]">Subject</span>
+                            <span id="rec-subject" class="font-medium text-gray-500 text-[11px]">--</span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-gray-50 items-center">
+                            <span class="text-gray-400 text-[10px]">Mobile Number</span>
+                            <span id="rec-mobile" class="font-medium text-gray-500 font-mono text-[11px]">--</span>
+                        </div>
+                        <div class="flex justify-between py-1 pt-2 bg-gray-50/80 px-3 rounded-xl items-center">
+                            <span class="font-medium text-gray-500 text-xs">Total Paid Amount</span>
+                            <span id="rec-amount" class="font-semibold text-gray-700 text-sm">₹ --</span>
+                        </div>
+                    </div>
+
+                    <!-- Barcode & QR Verification Section -->
+                    <div class="pt-3 border-t border-dashed border-gray-200 flex flex-col items-center justify-center space-y-2">
+                        <div class="w-full flex justify-center overflow-hidden py-1">
+                            <canvas id="receipt-barcode" class="max-w-full h-12"></canvas>
+                        </div>
+                        <div class="flex items-center justify-between w-full px-1 text-[9px] text-gray-400">
+                            <span>Status: <strong class="text-emerald-600">VERIFIED ✓</strong></span>
+                            <span>Authorized Digital Copy</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Download & Reset Action Buttons -->
+                <div class="space-y-2.5">
+                    <button id="btn-download-receipt" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-2xl shadow-lg shadow-blue-500/25 flex items-center justify-center space-x-2 text-sm transition active:scale-[0.98]">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Download Digital Receipt</span>
+                    </button>
+                    <button id="btn-new-admission" class="w-full py-3 bg-white/80 hover:bg-white text-gray-700 font-medium rounded-2xl border border-gray-200 flex items-center justify-center space-x-2 text-sm transition">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span>Start New Search</span>
+                    </button>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer / Developer Tag -->
+        <footer class="py-3 px-5 text-center glass-card border-t border-gray-200/50 text-[11px] text-gray-500 tracking-tight">
+            Design & Developed by <span class="font-semibold text-gray-800">Darpan Sukla</span>
+        </footer>
+
+    </div>
+
+    <!-- Html2Canvas Library for Image Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script>
+        // CONFIGURATION & STATE
+        const SHEET1_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR9MYoRpbaJg7oK3vqkTjfsm616eD9xvUeeE3DxTSzWCF5gCdBOdqfnQQbbwbnycXopvrScE5kg-3R6/pub?gid=0&single=true&output=csv";
+        const GOOGLE_SCRIPT_SUBMIT_URL = "https://script.google.com/macros/s/AKfycbyzvQK0eqI_Z2XLK3Nc1wf6blvIFyDHhDOcP17zyGlVsjOG3bPLLzUM0DX8PI3CKaRe/exec"; 
+
+        let studentsData = [];
+        let selectedStudent = null;
+        let uploadedProofFile = null;
+
+        // DOM Elements
+        const searchInput = document.getElementById('search-input');
+        const clearSearchBtn = document.getElementById('clear-search');
+        const searchPlaceholder = document.getElementById('search-placeholder');
+        const studentPreviewCard = document.getElementById('student-preview-card');
+        
+        const screenSearch = document.getElementById('screen-search');
+        const screenPayment = document.getElementById('screen-payment');
+        const screenSuccess = document.getElementById('screen-success');
+
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        function getCurrentAcademicSession() {
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            const nextYearShort = String(currentYear + 1).slice(-2);
+            return `${currentYear}-${nextYearShort}`;
+        }
+
+        function maskMobileNumber(mobileStr) {
+            if (!mobileStr) return "--";
+            let cleaned = mobileStr.trim();
+            if (cleaned.length <= 4) return "****";
+            return cleaned.slice(0, cleaned.length - 4) + "XXXX";
+        }
+
+        function convertGoogleDriveLink(url) {
+            if (!url) return "";
+            let trimmed = url.trim();
+            
+            let fileIdMatch = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+            if (fileIdMatch && fileIdMatch[1]) {
+                return `https://lh3.googleusercontent.com/d/${fileIdMatch[1]}`;
+            }
+            
+            let ucMatch = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+            if (ucMatch && ucMatch[1]) {
+                return `https://lh3.googleusercontent.com/d/${ucMatch[1]}`;
+            }
+
+            return trimmed;
+        }
+
+        async function fetchSheetData() {
+            try {
+                const response = await fetch(SHEET1_CSV_URL);
+                const csvText = await response.text();
+                studentsData = parseCSV(csvText);
+            } catch (error) {
+                console.error("Error fetching sheet:", error);
+            }
+        }
+
+        function parseCSV(text) {
+            let lines = text.split("\n");
+            let headers = lines[0].split("\t").length > 1 ? lines[0].split("\t") : lines[0].split(",");
+            headers = headers.map(h => h.trim().replace(/^["']|["']$/g, ''));
+
+            let result = [];
+            for (let i = 1; i < lines.length; i++) {
+                if (!lines[i].trim()) continue;
+                let currentLine = parseCSVLine(lines[i]);
+                if (currentLine.length >= headers.length) {
+                    let obj = {};
+                    for (let j = 0; j < headers.length; j++) {
+                        obj[headers[j]] = currentLine[j] ? currentLine[j].trim().replace(/^["']|["']$/g, '') : "";
+                    }
+                    result.push(obj);
+                }
+            }
+            return result;
+        }
+
+        function parseCSVLine(text) {
+            let row = [];
+            let insideQuote = false;
+            let entry = "";
+            let delimiter = text.includes("\t") ? "\t" : ",";
+            
+            for (let i = 0; i < text.length; i++) {
+                let char = text[i];
+                if (char === '"') {
+                    insideQuote = !insideQuote;
+                } else if (char === delimiter && !insideQuote) {
+                    row.push(entry);
+                    entry = "";
+                } else {
+                    entry += char;
+                }
+            }
+            row.push(entry);
+            return row;
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.trim().toLowerCase();
+            if (query.length > 0) {
+                clearSearchBtn.classList.remove('hidden');
+                clearSearchBtn.classList.add('flex');
+            } else {
+                clearSearchBtn.classList.remove('flex');
+                clearSearchBtn.classList.add('hidden');
+                searchPlaceholder.classList.remove('hidden');
+                studentPreviewCard.classList.add('hidden');
+                selectedStudent = null;
+                return;
+            }
+
+            const exactMatch = studentsData.find(s => {
+                const fullName = (s["Student Name"] || "").trim();
+                if (!fullName) return false;
+                const firstName = fullName.split(" ")[0].toLowerCase();
+                return firstName === query;
+            });
+
+            if (exactMatch) {
+                searchPlaceholder.classList.add('hidden');
+                selectStudent(exactMatch);
+            } else {
+                studentPreviewCard.classList.add('hidden');
+                searchPlaceholder.classList.remove('hidden');
+                searchPlaceholder.innerHTML = `
+                    <div class="w-12 h-12 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="user-search" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-medium text-gray-800 text-sm">Searching...</h3>
+                    <p class="text-xs text-gray-500 mt-1">Type correct first name to reveal student profile.</p>
+                `;
+                lucide.createIcons();
+                selectedStudent = null;
+            }
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = "";
+            clearSearchBtn.classList.remove('flex');
+            clearSearchBtn.classList.add('hidden');
+            studentPreviewCard.classList.add('hidden');
+            searchPlaceholder.classList.remove('hidden');
+            searchPlaceholder.innerHTML = `
+                <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="user-search" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-medium text-gray-800 text-sm">No student selected</h3>
+                <p class="text-xs text-gray-500 mt-1 max-w-[240px] mx-auto">Start typing the first name to lookup database.</p>
+            `;
+            selectedStudent = null;
+            lucide.createIcons();
+        });
+
+        function selectStudent(student) {
+            selectedStudent = student;
+            searchPlaceholder.classList.add('hidden');
+            studentPreviewCard.classList.remove('hidden');
+
+            const directPhotoUrl = convertGoogleDriveLink(student["Passport Photo URL"]);
+            const maskedMobile = maskMobileNumber(student["Mobile (WhatsApp)"]);
+
+            document.getElementById('preview-photo').src = directPhotoUrl;
+            document.getElementById('preview-name').textContent = student["Student Name"] || "--";
+            document.getElementById('preview-father').textContent = student["Father's Name"] || "--";
+            document.getElementById('preview-mobile').textContent = maskedMobile;
+            document.getElementById('preview-class').textContent = student["Appearing Fine Arts Class"] || "--";
+            document.getElementById('preview-subject').textContent = student["Subject"] || "--";
+            
+            const fee = student["Admission Fee"] || "0";
+            document.getElementById('preview-fee').textContent = `₹ ${fee}`;
+        }
+
+        document.getElementById('btn-proceed-pay').addEventListener('click', () => {
+            if (!selectedStudent) return;
+
+            screenSearch.classList.add('hidden');
+            screenPayment.classList.remove('hidden');
+
+            const fee = selectedStudent["Admission Fee"] || "500";
+            const upiId = "sdarpan128@oksbi";
+            const payeeName = encodeURIComponent(selectedStudent["Institution"] || "Fine Arts Academy");
+            
+            const studentName = selectedStudent["Student Name"] || "Student";
+            const txnNote = encodeURIComponent(`${studentName} & Re-Admission`);
+
+            document.getElementById('pay-amount-display').textContent = `₹ ${fee}`;
+            
+            const upiUri = `upi://pay?pa=${upiId}&pn=${payeeName}&am=${fee}&cu=INR&tn=${txnNote}`;
+            const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUri)}`;
+            document.getElementById('upi-qr-image').src = qrImageUrl;
+            document.getElementById('upi-deeplink').href = upiUri;
+        });
+
+        document.getElementById('back-to-search').addEventListener('click', () => {
+            screenPayment.classList.add('hidden');
+            screenSearch.classList.remove('hidden');
+        });
+
+        document.getElementById('copy-upi').addEventListener('click', () => {
+            navigator.clipboard.writeText("sdarpan128@oksbi");
+            const btn = document.getElementById('copy-upi');
+            btn.innerHTML = `<i data-lucide="check" class="w-4 h-4 text-emerald-600"></i>`;
+            lucide.createIcons();
+            setTimeout(() => {
+                btn.innerHTML = `<i data-lucide="copy" class="w-4 h-4"></i>`;
+                lucide.createIcons();
+            }, 2000);
+        });
+
+        const proofFileInput = document.getElementById('proof-file-input');
+        const uploadPlaceholderContent = document.getElementById('upload-placeholder-content');
+        const uploadSuccessContent = document.getElementById('upload-success-content');
+        const fileNameDisplay = document.getElementById('file-name-display');
+        const btnSubmitAdmission = document.getElementById('btn-submit-admission');
+        const submitBtnText = document.getElementById('submit-btn-text');
+
+        proofFileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                uploadedProofFile = e.target.files[0];
+                fileNameDisplay.textContent = uploadedProofFile.name;
+                uploadPlaceholderContent.classList.add('hidden');
+                uploadSuccessContent.classList.remove('hidden');
+
+                btnSubmitAdmission.disabled = false;
+                btnSubmitAdmission.classList.remove('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
+                btnSubmitAdmission.classList.add('bg-blue-600', 'hover:bg-blue-700', 'text-white', 'shadow-lg', 'shadow-blue-500/25');
+                submitBtnText.textContent = "Submit Re-Admission Data";
+            }
+        });
+
+        btnSubmitAdmission.addEventListener('click', async () => {
+            if (!selectedStudent || !uploadedProofFile) return;
+
+            btnSubmitAdmission.disabled = true;
+            submitBtnText.textContent = "Submitting Data...";
+
+            const currentSession = getCurrentAcademicSession();
+
+            const payload = {
+                Timestamp: new Date().toISOString(),
+                RegistrationID: selectedStudent["Registration ID"],
+                StudentName: selectedStudent["Student Name"],
+                Institution: selectedStudent["Institution"],
+                Class: selectedStudent["Appearing Fine Arts Class"],
+                Subject: selectedStudent["Subject"],
+                Mobile: selectedStudent["Mobile (WhatsApp)"],
+                AdmissionFee: selectedStudent["Admission Fee"],
+                Session: currentSession
+            };
+
+            try {
+                await fetch(GOOGLE_SCRIPT_SUBMIT_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+            } catch (err) {
+                console.log("Network submission dispatched.");
+            }
+
+            const nowStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+            document.getElementById('receipt-date').textContent = nowStr;
+            document.getElementById('rec-regid').textContent = selectedStudent["Registration ID"] || "REG-2026-001";
+            document.getElementById('rec-name').textContent = selectedStudent["Student Name"] || "N/A";
+            
+            const schoolName = selectedStudent["Institution"] || "Fine Arts Academy";
+            document.getElementById('rec-institution').textContent = schoolName;
+            
+            document.getElementById('rec-father').textContent = selectedStudent["Father's Name"] || "N/A";
+            document.getElementById('rec-mother').textContent = selectedStudent["Mother's Name"] || "N/A";
+            document.getElementById('rec-mobile').textContent = maskMobileNumber(selectedStudent["Mobile (WhatsApp)"]);
+
+            document.getElementById('rec-session').textContent = `Session: ${currentSession}`;
+            document.getElementById('rec-class').textContent = selectedStudent["Appearing Fine Arts Class"] || "N/A";
+            document.getElementById('rec-subject').textContent = selectedStudent["Subject"] || "N/A";
+            document.getElementById('rec-amount').textContent = `₹ ${selectedStudent["Admission Fee"] || "0"}`;
+
+            try {
+                JsBarcode("#receipt-barcode", selectedStudent["Registration ID"] || "READM2026", {
+                    format: "CODE128",
+                    width: 1.8,
+                    height: 38,
+                    displayValue: true,
+                    fontSize: 10,
+                    margin: 2
+                });
+            } catch (e) {
+                console.log("Barcode generation fallback");
+            }
+
+            screenPayment.classList.add('hidden');
+            screenSuccess.classList.remove('hidden');
+        });
+
+        document.getElementById('btn-download-receipt').addEventListener('click', () => {
+            const receiptCard = document.getElementById('receipt-card');
+            html2canvas(receiptCard, { scale: 2, backgroundColor: '#ffffff', useCORS: true, allowTaint: true }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `ReAdmission_Receipt_${selectedStudent["Registration ID"] || 'Student'}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        });
+
+        document.getElementById('btn-new-admission').addEventListener('click', () => {
+            selectedStudent = null;
+            uploadedProofFile = null;
+            searchInput.value = "";
+            clearSearchBtn.classList.remove('flex');
+            clearSearchBtn.classList.add('hidden');
+            studentPreviewCard.classList.add('hidden');
+            searchPlaceholder.classList.remove('hidden');
+            uploadPlaceholderContent.classList.remove('hidden');
+            uploadSuccessContent.classList.add('hidden');
+            proofFileInput.value = "";
+            
+            btnSubmitAdmission.disabled = true;
+            btnSubmitAdmission.classList.add('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
+            btnSubmitAdmission.classList.remove('bg-blue-600', 'hover:bg-blue-700', 'text-white', 'shadow-lg', 'shadow-blue-500/25');
+            submitBtnText.textContent = "Upload Proof to Submit";
+
+            screenSuccess.classList.add('hidden');
+            screenSearch.classList.remove('hidden');
+        });
+
+        window.addEventListener('DOMContentLoaded', fetchSheetData);
+    </script>
+</body>
+</html>

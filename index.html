@@ -11,38 +11,71 @@
     <!-- JsBarcode for real professional barcode rendering -->
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.0/dist/JsBarcode.all.min.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
         
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #eef2f7 0%, #dbe4f0 100%);
             color: #1d1d1f;
             min-height: 100vh;
             margin: 0;
             padding: 0;
             -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Floating Background Orbs */
+        .ambient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.45;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatOrb 10s ease-in-out infinite alternate;
+        }
+        .orb-1 {
+            width: 220px;
+            height: 220px;
+            background: #60a5fa;
+            top: -40px;
+            right: -60px;
+        }
+        .orb-2 {
+            width: 200px;
+            height: 200px;
+            background: #818cf8;
+            bottom: 40px;
+            left: -70px;
+            animation-delay: -5s;
+        }
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(-18px, 24px) scale(1.08); }
         }
 
         /* Apple-style Glassmorphism */
         .glass-card {
-            background: rgba(255, 255, 255, 0.75);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.6);
-            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.08), 0 4px 12px -4px rgba(15, 23, 42, 0.04);
         }
 
         .glass-input {
-            background: rgba(255, 255, 255, 0.6);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(209, 213, 219, 0.5);
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(203, 213, 225, 0.7);
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
         }
         
         .glass-input:focus {
-            background: rgba(255, 255, 255, 0.9);
-            border-color: #0071e3;
-            box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.15);
+            background: rgba(255, 255, 255, 0.96);
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14), 0 4px 12px rgba(37, 99, 235, 0.08);
+            transform: translateY(-1px);
         }
 
         /* Mobile Container Constraint */
@@ -53,22 +86,104 @@
             display: flex;
             flex-direction: column;
             position: relative;
-            background: rgba(248, 249, 250, 0.85);
+            background: rgba(248, 250, 252, 0.88);
             backdrop-filter: blur(40px);
             -webkit-backdrop-filter: blur(40px);
         }
 
-        /* Hide scrollbars for clean look */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
+        /* Hide scrollbars */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Snappy Motion Graphics Screen Transitions */
+        .screen {
+            position: relative;
+            z-index: 1;
+            animation: screenEnter 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            will-change: transform, opacity;
         }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
+        @keyframes screenEnter {
+            0% {
+                opacity: 0;
+                transform: translateY(16px) scale(0.985);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
         }
 
-        .screen {
-            transition: opacity 0.3s ease, transform 0.3s ease;
+        /* Card Pop-In Animation */
+        .pop-in {
+            animation: popIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.95) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* Premium Button Shimmer */
+        .btn-shimmer {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-shimmer::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 55%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+            transform: skewX(-20deg);
+            animation: shimmerSweep 3.2s infinite;
+        }
+        @keyframes shimmerSweep {
+            0% { left: -100%; }
+            45%, 100% { left: 160%; }
+        }
+
+        /* QR Scanner Laser Motion */
+        .qr-frame {
+            position: relative;
+            overflow: hidden;
+        }
+        .qr-laser {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 2.5px;
+            background: linear-gradient(90deg, transparent, #2563eb, #38bdf8, #2563eb, transparent);
+            box-shadow: 0 0 10px 2px rgba(37, 99, 235, 0.55);
+            animation: scanLaser 2.2s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 10;
+        }
+        @keyframes scanLaser {
+            0% { top: 4%; opacity: 0; }
+            15% { opacity: 1; }
+            50% { top: 92%; opacity: 1; }
+            85% { opacity: 1; }
+            100% { top: 4%; opacity: 0; }
+        }
+
+        /* QR Corner Brackets */
+        .qr-corner {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border-color: #2563eb;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Success Checkmark Bounce */
+        .success-badge {
+            animation: successPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        @keyframes successPop {
+            0% { transform: scale(0.3) rotate(-15deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
         }
     </style>
 </head>
@@ -76,168 +191,182 @@
 
     <div class="mobile-container shadow-2xl overflow-hidden flex flex-col justify-between">
         
+        <!-- Ambient Motion Orbs -->
+        <div class="ambient-orb orb-1"></div>
+        <div class="ambient-orb orb-2"></div>
+
         <!-- Top App Bar -->
-        <header class="pt-6 pb-4 px-5 sticky top-0 z-50 glass-card border-b border-gray-200/50 flex items-center justify-between">
-            <div class="flex items-center space-x-2">
-                <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-sm shadow-md">
-                    <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+        <header class="pt-5 pb-4 px-5 sticky top-0 z-50 glass-card border-b border-gray-200/50 flex items-center justify-between">
+            <div class="flex items-center space-x-2.5">
+                <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold shadow-lg shadow-blue-500/25">
+                    <i data-lucide="graduation-cap" class="w-4.5 h-4.5"></i>
                 </div>
-                <span class="font-semibold text-lg tracking-tight text-gray-900">Re-Admission</span>
+                <div>
+                    <span class="font-bold text-base tracking-tight text-gray-900 block leading-none">Re-Admission</span>
+                    <span class="text-[10px] font-medium text-blue-600 tracking-wide uppercase">Session 2026-27</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-1.5 bg-emerald-50 border border-emerald-200/60 px-2.5 py-1 rounded-full">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="text-[10px] font-semibold text-emerald-700">Live Portal</span>
             </div>
         </header>
 
         <!-- Main Dynamic Content Area -->
-        <main class="flex-1 overflow-y-auto no-scrollbar p-5 pb-8 relative" id="main-content">
+        <main class="flex-1 overflow-y-auto no-scrollbar p-5 pb-8 relative z-10" id="main-content">
             
             <!-- SCREEN 1: SEARCH & SELECT STUDENT -->
             <section id="screen-search" class="screen space-y-5">
                 <div class="text-center py-2">
-                    <h1 class="text-2xl font-bold tracking-tight text-gray-900">Search Student Record</h1>
-                    <p class="text-sm text-gray-500 mt-1">Type First Name</p>
+                    <h1 class="text-2xl font-extrabold tracking-tight text-gray-900">Search Student Record</h1>
+                    <p class="text-xs text-gray-500 mt-1">Type student's first name to fetch details</p>
                 </div>
 
                 <!-- Search Input Box -->
                 <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                        <i data-lucide="search" class="w-5 h-5"></i>
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400">
+                        <i data-lucide="search" class="w-4.5 h-4.5"></i>
                     </div>
                     <input type="text" id="search-input" placeholder="Enter first name..." 
-                        class="w-full pl-11 pr-10 py-3.5 rounded-2xl glass-input text-gray-900 placeholder-gray-400 text-sm focus:outline-none transition-all">
-                    <button id="clear-search" class="absolute inset-y-0 right-0 pr-3.5 hidden items-center text-gray-400 hover:text-gray-600">
-                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                        class="w-full pl-11 pr-10 py-3.5 rounded-2xl glass-input text-gray-900 placeholder-gray-400 text-sm font-medium focus:outline-none">
+                    <button id="clear-search" class="absolute inset-y-0 right-0 pr-3.5 hidden items-center text-gray-400 hover:text-gray-600 transition">
+                        <i data-lucide="x-circle" class="w-4.5 h-4.5"></i>
                     </button>
                 </div>
 
                 <!-- Empty/Initial State Help -->
-                <div id="search-placeholder" class="text-center py-12 px-4 rounded-3xl glass-card border border-dashed border-gray-300">
-                    <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3">
+                <div id="search-placeholder" class="text-center py-12 px-4 rounded-3xl glass-card border border-dashed border-gray-300/80 transition-all">
+                    <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3 shadow-inner">
                         <i data-lucide="user-search" class="w-6 h-6"></i>
                     </div>
-                    <h3 class="font-medium text-gray-800 text-sm">No student selected</h3>
-                    <p class="text-xs text-gray-500 mt-1 max-w-[240px] mx-auto">Start typing the first name to lookup database.</p>
+                    <h3 class="font-semibold text-gray-800 text-sm">No student selected</h3>
+                    <p class="text-xs text-gray-500 mt-1 max-w-[240px] mx-auto">Start typing the first name to lookup the database instantly.</p>
                 </div>
 
                 <!-- Selected Student Preview Card -->
-                <div id="student-preview-card" class="hidden space-y-4">
-                    <div class="glass-card rounded-3xl p-5 border border-white/80 shadow-xl space-y-5">
+                <div id="student-preview-card" class="hidden space-y-4 pop-in">
+                    <div class="glass-card rounded-3xl p-5 border border-white/90 shadow-xl space-y-5">
                         
                         <!-- Profile Header -->
                         <div class="flex flex-col items-center text-center pb-4 border-b border-gray-100">
                             <div class="relative mb-3">
                                 <img id="preview-photo" src="" alt="Passport Photo" 
-                                    class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md bg-gray-200">
-                                <div class="absolute bottom-0 right-0 w-7 h-7 bg-emerald-500 rounded-full border-2 border-white flex items-center justify-center text-white shadow">
+                                    class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-lg bg-gray-200">
+                                <div class="absolute bottom-0 right-0 w-7 h-7 bg-emerald-500 rounded-full border-2 border-white flex items-center justify-center text-white shadow-md">
                                     <i data-lucide="check" class="w-3.5 h-3.5"></i>
                                 </div>
                             </div>
                             <h2 id="preview-name" class="font-bold text-lg text-gray-900">--</h2>
-                            <p class="text-xs text-gray-500 mt-0.5">Father: <span id="preview-father" class="font-medium text-gray-700">--</span></p>
+                            <p class="text-xs text-gray-500 mt-0.5">Father: <span id="preview-father" class="font-semibold text-gray-700">--</span></p>
                         </div>
 
                         <!-- Details Grid -->
                         <div class="grid grid-cols-2 gap-3 text-xs">
-                            <div class="bg-white/60 p-3 rounded-2xl border border-gray-100">
-                                <span class="text-gray-400 block mb-0.5">WhatsApp Mobile</span>
+                            <div class="bg-white/75 p-3 rounded-2xl border border-gray-100 shadow-sm">
+                                <span class="text-gray-400 text-[10px] uppercase tracking-wider font-semibold block mb-0.5">WhatsApp Mobile</span>
                                 <span id="preview-mobile" class="font-semibold text-gray-800 font-mono">--</span>
                             </div>
-                            <div class="bg-white/60 p-3 rounded-2xl border border-gray-100">
-                                <span class="text-gray-400 block mb-0.5">Fine Arts Class</span>
+                            <div class="bg-white/75 p-3 rounded-2xl border border-gray-100 shadow-sm">
+                                <span class="text-gray-400 text-[10px] uppercase tracking-wider font-semibold block mb-0.5">Fine Arts Class</span>
                                 <span id="preview-class" class="font-semibold text-gray-800">--</span>
                             </div>
-                            <div class="bg-white/60 p-3 rounded-2xl border border-gray-100">
-                                <span class="text-gray-400 block mb-0.5">Subject</span>
+                            <div class="bg-white/75 p-3 rounded-2xl border border-gray-100 shadow-sm">
+                                <span class="text-gray-400 text-[10px] uppercase tracking-wider font-semibold block mb-0.5">Subject</span>
                                 <span id="preview-subject" class="font-semibold text-gray-800">--</span>
                             </div>
-                            <div class="bg-white/60 p-3 rounded-2xl border border-gray-100">
-                                <span class="text-gray-400 block mb-0.5">Admission Fee</span>
-                                <span id="preview-fee" class="font-bold text-blue-600 text-sm">₹ --</span>
+                            <div class="bg-blue-50/70 p-3 rounded-2xl border border-blue-100 shadow-sm">
+                                <span class="text-blue-500 text-[10px] uppercase tracking-wider font-semibold block mb-0.5">Admission Fee</span>
+                                <span id="preview-fee" class="font-extrabold text-blue-700 text-sm">₹ --</span>
                             </div>
                         </div>
 
                         <!-- Proceed Button -->
-                        <button id="btn-proceed-pay" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-2xl shadow-lg shadow-blue-500/25 flex items-center justify-center space-x-2 transition-all active:scale-[0.98]">
-                            <span>Proceed to pay..</span>
+                        <button id="btn-proceed-pay" class="btn-shimmer w-full py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold rounded-2xl shadow-lg shadow-blue-500/30 flex items-center justify-center space-x-2 transition-all active:scale-[0.97]">
+                            <span>Proceed to pay</span>
                             <i data-lucide="arrow-right" class="w-4 h-4"></i>
                         </button>
                     </div>
                 </div>
             </section>
 
-            <!-- SCREEN 2: PAYMENT & PROOF UPLOAD -->
+            <!-- SCREEN 2: PAYMENT & PROOF UPLOAD (SCAN TO PAY ONLY) -->
             <section id="screen-payment" class="screen space-y-5 hidden">
-                <div class="flex items-center space-x-2">
-                    <button id="back-to-search" class="p-2 rounded-xl bg-white/80 border border-gray-200 text-gray-700 hover:bg-gray-100">
+                <div class="flex items-center space-x-3">
+                    <button id="back-to-search" class="p-2.5 rounded-2xl bg-white/85 border border-gray-200/80 text-gray-700 hover:bg-white shadow-sm transition active:scale-95">
                         <i data-lucide="arrow-left" class="w-4 h-4"></i>
                     </button>
                     <div>
-                        <h1 class="text-xl font-bold tracking-tight text-gray-900">Secure Payment</h1>
-                        <p class="text-xs text-gray-500">Scan QR or pay directly via UPI</p>
+                        <h1 class="text-xl font-extrabold tracking-tight text-gray-900">Scan to Pay</h1>
+                        <p class="text-xs text-gray-500">Complete payment via any UPI app</p>
                     </div>
                 </div>
 
                 <!-- Payment Details Card -->
-                <div class="glass-card rounded-3xl p-5 border border-white/80 shadow-xl space-y-4 text-center">
+                <div class="glass-card rounded-3xl p-5 border border-white/90 shadow-xl space-y-4 text-center">
                     
-                    <div class="bg-blue-50/60 p-3 rounded-2xl border border-blue-100 flex items-center justify-between">
-                        <span class="text-xs text-gray-600 font-medium">Total Payable Amount</span>
-                        <span id="pay-amount-display" class="text-lg font-extrabold text-blue-600">₹ --</span>
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-3.5 rounded-2xl border border-blue-100/80 flex items-center justify-between">
+                        <div class="text-left">
+                            <span class="text-[10px] text-gray-500 font-semibold uppercase tracking-wider block">Total Payable</span>
+                            <span id="pay-remark-preview" class="text-[10px] text-blue-600 font-medium truncate max-w-[190px] block">Re-Admission_26-27</span>
+                        </div>
+                        <span id="pay-amount-display" class="text-xl font-extrabold text-blue-700">₹ --</span>
                     </div>
 
-                    <!-- Dynamic QR Code Container -->
-                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 inline-block mx-auto">
-                        <div id="qrcode-container" class="w-48 h-48 flex items-center justify-center bg-gray-50 rounded-xl overflow-hidden relative">
-                            <img id="upi-qr-image" src="" alt="UPI QR Code" class="w-full h-full object-contain">
+                    <!-- Dynamic QR Code Container with Scan Motion -->
+                    <div class="bg-white p-4 rounded-3xl shadow-md border border-gray-100 inline-block mx-auto">
+                        <div id="qrcode-container" class="qr-frame w-48 h-48 flex items-center justify-center bg-gray-50 rounded-2xl p-2">
+                            <!-- Corner Brackets -->
+                            <div class="qr-corner top-1 left-1 border-t-[3px] border-l-[3px] rounded-tl-lg"></div>
+                            <div class="qr-corner top-1 right-1 border-t-[3px] border-r-[3px] rounded-tr-lg"></div>
+                            <div class="qr-corner bottom-1 left-1 border-b-[3px] border-l-[3px] rounded-bl-lg"></div>
+                            <div class="qr-corner bottom-1 right-1 border-b-[3px] border-r-[3px] rounded-br-lg"></div>
+                            <!-- Animated Laser Line -->
+                            <div class="qr-laser"></div>
+                            <img id="upi-qr-image" src="" alt="UPI QR Code" class="w-full h-full object-contain relative z-0 rounded-lg">
                         </div>
-                        <p class="text-[11px] text-gray-400 mt-2">Scan with GPay, PhonePe, Paytm or any UPI App</p>
+                        <p class="text-[11px] font-medium text-gray-500 mt-3">Scan with GPay, PhonePe, Paytm or any UPI App</p>
                     </div>
 
-                    <!-- Direct UPI App Link / ID -->
-                    <div class="space-y-2">
-                        <div class="flex items-center justify-between bg-white/80 px-4 py-3 rounded-2xl border border-gray-200">
-                            <div class="text-left">
-                                <span class="text-[10px] text-gray-400 block uppercase tracking-wider">Receiver UPI ID</span>
-                                <span id="upi-id-text" class="text-xs font-bold text-gray-800">sdarpan128@oksbi</span>
-                            </div>
-                            <button id="copy-upi" class="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 transition" title="Copy UPI ID">
-                                <i data-lucide="copy" class="w-4 h-4"></i>
-                            </button>
+                    <!-- Receiver UPI ID -->
+                    <div class="flex items-center justify-between bg-white/85 px-4 py-3 rounded-2xl border border-gray-200/80 shadow-sm">
+                        <div class="text-left">
+                            <span class="text-[10px] text-gray-400 block uppercase tracking-wider font-semibold">Receiver UPI ID</span>
+                            <span id="upi-id-text" class="text-xs font-bold text-gray-800 font-mono">sdarpan128@oksbi</span>
                         </div>
-                        
-                        <!-- Direct UPI App Button for Mobile -->
-                        <a id="upi-deeplink" href="#" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-2xl shadow-md shadow-emerald-500/20 flex items-center justify-center space-x-2 text-sm transition active:scale-[0.98]">
-                            <i data-lucide="smartphone" class="w-4 h-4"></i>
-                            <span>Pay Direct via UPI App</span>
-                        </a>
+                        <button id="copy-upi" class="px-3 py-2 rounded-xl bg-gray-100 hover:bg-blue-50 hover:text-blue-600 text-gray-700 text-xs font-semibold flex items-center space-x-1 transition active:scale-95" title="Copy UPI ID">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span>Copy</span>
+                        </button>
                     </div>
                 </div>
 
                 <!-- Payment Proof Upload Card -->
-                <div class="glass-card rounded-3xl p-5 border border-white/80 shadow-xl space-y-4">
+                <div class="glass-card rounded-3xl p-5 border border-white/90 shadow-xl space-y-4">
                     <div>
-                        <h3 class="font-semibold text-sm text-gray-900">Upload Payment Proof</h3>
-                        <p class="text-xs text-gray-500 mt-0.5">Please attach screenshot of successful transaction.</p>
+                        <h3 class="font-bold text-sm text-gray-900">Upload Payment Proof</h3>
+                        <p class="text-xs text-gray-500 mt-0.5">Attach screenshot of the successful transaction.</p>
                     </div>
 
                     <!-- File Picker Box -->
                     <div class="relative">
                         <input type="file" id="proof-file-input" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
-                        <div id="upload-dropzone" class="border-2 border-dashed border-gray-300 rounded-2xl p-4 text-center bg-white/40 hover:bg-white/70 transition">
+                        <div id="upload-dropzone" class="border-2 border-dashed border-gray-300 rounded-2xl p-4 text-center bg-white/50 hover:bg-white/85 transition-all">
                             <div id="upload-placeholder-content" class="space-y-1.5">
                                 <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
                                     <i data-lucide="upload-cloud" class="w-5 h-5"></i>
                                 </div>
-                                <p class="text-xs font-medium text-gray-700">Tap to upload screenshot</p>
+                                <p class="text-xs font-semibold text-gray-700">Tap to upload screenshot</p>
                                 <p class="text-[10px] text-gray-400">Supports PNG, JPG, JPEG</p>
                             </div>
-                            <div id="upload-success-content" class="hidden flex items-center justify-center space-x-2 text-emerald-600">
+                            <div id="upload-success-content" class="hidden flex items-center justify-center space-x-2 text-emerald-600 py-1">
                                 <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-                                <span id="file-name-display" class="text-xs font-semibold truncate max-w-[200px]">file.png</span>
+                                <span id="file-name-display" class="text-xs font-bold truncate max-w-[200px]">file.png</span>
                             </div>
                         </div>
                     </div>
 
                     <!-- Submit / Generate Receipt Button -->
-                    <button id="btn-submit-admission" disabled class="w-full py-3.5 bg-gray-300 text-gray-500 font-semibold rounded-2xl shadow-none flex items-center justify-center space-x-2 text-sm transition cursor-not-allowed">
+                    <button id="btn-submit-admission" disabled class="w-full py-3.5 bg-gray-200 text-gray-400 font-semibold rounded-2xl flex items-center justify-center space-x-2 text-sm transition-all cursor-not-allowed">
                         <span id="submit-btn-text">Upload Proof to Submit</span>
                         <i data-lucide="arrow-right" class="w-4 h-4"></i>
                     </button>
@@ -247,39 +376,36 @@
             <!-- SCREEN 3: SUCCESS & RECEIPT DOWNLOAD -->
             <section id="screen-success" class="screen space-y-5 hidden">
                 <div class="text-center py-2">
-                    <div class="w-14 h-14 bg-emerald-500 text-white rounded-full flex items-center justify-center mx-auto mb-3 shadow-lg shadow-emerald-500/30">
-                        <i data-lucide="check" class="w-8 h-8"></i>
+                    <div class="success-badge w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-500 text-white rounded-full flex items-center justify-center mx-auto mb-3 shadow-lg shadow-emerald-500/35">
+                        <i data-lucide="check" class="w-8 h-8 stroke-[3]"></i>
                     </div>
-                    <h1 class="text-2xl font-bold tracking-tight text-gray-900">Re-Admission Successful!</h1>
+                    <h1 class="text-2xl font-extrabold tracking-tight text-gray-900">Re-Admission Successful!</h1>
+                    <p class="text-xs text-gray-500 mt-0.5">Your digital fee receipt is ready below</p>
                 </div>
 
                 <!-- Modern Professional Receipt Card -->
                 <div id="receipt-card" class="bg-white rounded-3xl p-6 border border-gray-200 shadow-2xl space-y-4 text-gray-800 relative overflow-hidden">
-                    <!-- Top Watermark / Decorator Line -->
                     <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500"></div>
 
-                    <!-- Header with Clean Bold School Name Only (Logo Removed) -->
                     <div class="flex flex-col items-center justify-center text-center border-b border-gray-100 pb-4 pt-3 space-y-1">
                         <div id="rec-institution" class="font-extrabold text-sm tracking-tight text-gray-900 uppercase text-center max-w-[320px] leading-snug">--</div>
                     </div>
 
-                    <!-- Receipt Subtitle & Invoice Meta -->
                     <div class="flex justify-between items-center bg-gray-50 p-2.5 rounded-xl text-[11px] text-gray-500">
                         <div>
                             <span class="text-[9px] text-gray-400 block uppercase font-semibold">Fee Receipt</span>
-                            <span class="font-medium text-gray-600" id="rec-session">Session: --</span>
+                            <span class="font-semibold text-gray-700" id="rec-session">Session: --</span>
                         </div>
                         <div class="text-right">
                             <span class="text-[9px] text-gray-400 block uppercase font-semibold">Date & Time</span>
-                            <span class="font-medium text-gray-600" id="receipt-date">--</span>
+                            <span class="font-semibold text-gray-700" id="receipt-date">--</span>
                         </div>
                     </div>
 
-                    <!-- Detailed Structured Grid -->
                     <div class="space-y-2 text-[11px]">
                         <div class="flex justify-between py-1 border-b border-gray-50 items-center">
                             <span class="text-gray-400 text-[10px]">Registration ID</span>
-                            <span id="rec-regid" class="font-medium text-gray-500 font-mono text-[11px]">--</span>
+                            <span id="rec-regid" class="font-semibold text-gray-600 font-mono text-[11px]">--</span>
                         </div>
                         <div class="flex justify-between py-1 border-b border-gray-50 items-center">
                             <span class="text-gray-400 text-[10px]">Student Full Name</span>
@@ -287,31 +413,30 @@
                         </div>
                         <div class="flex justify-between py-1 border-b border-gray-50 items-center">
                             <span class="text-gray-400 text-[10px]">Father's Name</span>
-                            <span id="rec-father" class="font-medium text-gray-500 text-[11px]">--</span>
+                            <span id="rec-father" class="font-medium text-gray-600 text-[11px]">--</span>
                         </div>
                         <div class="flex justify-between py-1 border-b border-gray-50 items-center">
                             <span class="text-gray-400 text-[10px]">Mother's Name</span>
-                            <span id="rec-mother" class="font-medium text-gray-500 text-[11px]">--</span>
+                            <span id="rec-mother" class="font-medium text-gray-600 text-[11px]">--</span>
                         </div>
                         <div class="flex justify-between py-1 border-b border-gray-50 items-center">
                             <span class="text-gray-400 text-[10px]">Fine Arts Class</span>
-                            <span id="rec-class" class="font-medium text-gray-500 text-[11px]">--</span>
+                            <span id="rec-class" class="font-medium text-gray-600 text-[11px]">--</span>
                         </div>
                         <div class="flex justify-between py-1 border-b border-gray-50 items-center">
                             <span class="text-gray-400 text-[10px]">Subject</span>
-                            <span id="rec-subject" class="font-medium text-gray-500 text-[11px]">--</span>
+                            <span id="rec-subject" class="font-medium text-gray-600 text-[11px]">--</span>
                         </div>
                         <div class="flex justify-between py-1 border-b border-gray-50 items-center">
                             <span class="text-gray-400 text-[10px]">Mobile Number</span>
-                            <span id="rec-mobile" class="font-medium text-gray-500 font-mono text-[11px]">--</span>
+                            <span id="rec-mobile" class="font-medium text-gray-600 font-mono text-[11px]">--</span>
                         </div>
-                        <div class="flex justify-between py-1 pt-2 bg-gray-50/80 px-3 rounded-xl items-center">
-                            <span class="font-medium text-gray-500 text-xs">Total Paid Amount</span>
-                            <span id="rec-amount" class="font-semibold text-gray-700 text-sm">₹ --</span>
+                        <div class="flex justify-between py-2 bg-gray-50/90 px-3 rounded-xl items-center">
+                            <span class="font-semibold text-gray-600 text-xs">Total Paid Amount</span>
+                            <span id="rec-amount" class="font-extrabold text-gray-900 text-sm">₹ --</span>
                         </div>
                     </div>
 
-                    <!-- Barcode & QR Verification Section -->
                     <div class="pt-3 border-t border-dashed border-gray-200 flex flex-col items-center justify-center space-y-2">
                         <div class="w-full flex justify-center overflow-hidden py-1">
                             <canvas id="receipt-barcode" class="max-w-full h-12"></canvas>
@@ -325,11 +450,11 @@
 
                 <!-- Download & Reset Action Buttons -->
                 <div class="space-y-2.5">
-                    <button id="btn-download-receipt" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-2xl shadow-lg shadow-blue-500/25 flex items-center justify-center space-x-2 text-sm transition active:scale-[0.98]">
+                    <button id="btn-download-receipt" class="btn-shimmer w-full py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold rounded-2xl shadow-lg shadow-blue-500/25 flex items-center justify-center space-x-2 text-sm transition active:scale-[0.97]">
                         <i data-lucide="download" class="w-4 h-4"></i>
                         <span>Download Digital Receipt</span>
                     </button>
-                    <button id="btn-new-admission" class="w-full py-3 bg-white/80 hover:bg-white text-gray-700 font-medium rounded-2xl border border-gray-200 flex items-center justify-center space-x-2 text-sm transition">
+                    <button id="btn-new-admission" class="w-full py-3 bg-white/85 hover:bg-white text-gray-700 font-semibold rounded-2xl border border-gray-200 flex items-center justify-center space-x-2 text-sm transition active:scale-[0.98]">
                         <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                         <span>Start New Search</span>
                     </button>
@@ -339,7 +464,7 @@
         </main>
 
         <!-- Footer / Developer Tag -->
-        <footer class="py-3 px-5 text-center glass-card border-t border-gray-200/50 text-[11px] text-gray-500 tracking-tight">
+        <footer class="py-3 px-5 text-center glass-card border-t border-gray-200/50 text-[11px] text-gray-500 tracking-tight relative z-10">
             Design & Developed by <span class="font-semibold text-gray-800">Darpan Sukla</span>
         </footer>
 
@@ -367,7 +492,6 @@
         const screenPayment = document.getElementById('screen-payment');
         const screenSuccess = document.getElementById('screen-success');
 
-        // Initialize Lucide Icons
         lucide.createIcons();
 
         function getCurrentAcademicSession() {
@@ -387,17 +511,14 @@
         function convertGoogleDriveLink(url) {
             if (!url) return "";
             let trimmed = url.trim();
-            
             let fileIdMatch = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
             if (fileIdMatch && fileIdMatch[1]) {
                 return `https://lh3.googleusercontent.com/d/${fileIdMatch[1]}`;
             }
-            
             let ucMatch = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
             if (ucMatch && ucMatch[1]) {
                 return `https://lh3.googleusercontent.com/d/${ucMatch[1]}`;
             }
-
             return trimmed;
         }
 
@@ -436,7 +557,6 @@
             let insideQuote = false;
             let entry = "";
             let delimiter = text.includes("\t") ? "\t" : ",";
-            
             for (let i = 0; i < text.length; i++) {
                 let char = text[i];
                 if (char === '"') {
@@ -450,6 +570,15 @@
             }
             row.push(entry);
             return row;
+        }
+
+        function switchScreen(hideEl, showEl) {
+            hideEl.classList.add('hidden');
+            showEl.classList.remove('hidden');
+            // Re-trigger CSS animation smoothly
+            showEl.style.animation = 'none';
+            void showEl.offsetHeight; 
+            showEl.style.animation = null;
         }
 
         searchInput.addEventListener('input', (e) => {
@@ -480,10 +609,10 @@
                 studentPreviewCard.classList.add('hidden');
                 searchPlaceholder.classList.remove('hidden');
                 searchPlaceholder.innerHTML = `
-                    <div class="w-12 h-12 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center mx-auto mb-3">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center mx-auto mb-3">
                         <i data-lucide="user-search" class="w-6 h-6"></i>
                     </div>
-                    <h3 class="font-medium text-gray-800 text-sm">Searching...</h3>
+                    <h3 class="font-semibold text-gray-800 text-sm">Searching...</h3>
                     <p class="text-xs text-gray-500 mt-1">Type correct first name to reveal student profile.</p>
                 `;
                 lucide.createIcons();
@@ -498,11 +627,11 @@
             studentPreviewCard.classList.add('hidden');
             searchPlaceholder.classList.remove('hidden');
             searchPlaceholder.innerHTML = `
-                <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3">
+                <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3">
                     <i data-lucide="user-search" class="w-6 h-6"></i>
                 </div>
-                <h3 class="font-medium text-gray-800 text-sm">No student selected</h3>
-                <p class="text-xs text-gray-500 mt-1 max-w-[240px] mx-auto">Start typing the first name to lookup database.</p>
+                <h3 class="font-semibold text-gray-800 text-sm">No student selected</h3>
+                <p class="text-xs text-gray-500 mt-1 max-w-[240px] mx-auto">Start typing the first name to lookup the database instantly.</p>
             `;
             selectedStudent = null;
             lucide.createIcons();
@@ -512,6 +641,9 @@
             selectedStudent = student;
             searchPlaceholder.classList.add('hidden');
             studentPreviewCard.classList.remove('hidden');
+            studentPreviewCard.style.animation = 'none';
+            void studentPreviewCard.offsetHeight;
+            studentPreviewCard.style.animation = null;
 
             const directPhotoUrl = convertGoogleDriveLink(student["Passport Photo URL"]);
             const maskedMobile = maskMobileNumber(student["Mobile (WhatsApp)"]);
@@ -522,44 +654,42 @@
             document.getElementById('preview-mobile').textContent = maskedMobile;
             document.getElementById('preview-class').textContent = student["Appearing Fine Arts Class"] || "--";
             document.getElementById('preview-subject').textContent = student["Subject"] || "--";
-            
-            const fee = student["Admission Fee"] || "0";
-            document.getElementById('preview-fee').textContent = `₹ ${fee}`;
+            document.getElementById('preview-fee').textContent = `₹ ${student["Admission Fee"] || "0"}`;
         }
 
         document.getElementById('btn-proceed-pay').addEventListener('click', () => {
             if (!selectedStudent) return;
 
-            screenSearch.classList.add('hidden');
-            screenPayment.classList.remove('hidden');
-
             const fee = selectedStudent["Admission Fee"] || "500";
             const upiId = "sdarpan128@oksbi";
             const payeeName = encodeURIComponent(selectedStudent["Institution"] || "Fine Arts Academy");
+            const studentName = (selectedStudent["Student Name"] || "Student").trim();
             
-            const studentName = selectedStudent["Student Name"] || "Student";
-            const txnNote = encodeURIComponent(`${studentName} & Re-Admission`);
+            // Updated UPI Remarks Format: Re-Admission_26-27_Student Name
+            const rawRemark = `Re-Admission_26-27_${studentName}`;
+            const txnNote = encodeURIComponent(rawRemark);
 
             document.getElementById('pay-amount-display').textContent = `₹ ${fee}`;
+            document.getElementById('pay-remark-preview').textContent = rawRemark;
             
             const upiUri = `upi://pay?pa=${upiId}&pn=${payeeName}&am=${fee}&cu=INR&tn=${txnNote}`;
-            const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUri)}`;
+            const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUri)}`;
             document.getElementById('upi-qr-image').src = qrImageUrl;
-            document.getElementById('upi-deeplink').href = upiUri;
+
+            switchScreen(screenSearch, screenPayment);
         });
 
         document.getElementById('back-to-search').addEventListener('click', () => {
-            screenPayment.classList.add('hidden');
-            screenSearch.classList.remove('hidden');
+            switchScreen(screenPayment, screenSearch);
         });
 
         document.getElementById('copy-upi').addEventListener('click', () => {
             navigator.clipboard.writeText("sdarpan128@oksbi");
             const btn = document.getElementById('copy-upi');
-            btn.innerHTML = `<i data-lucide="check" class="w-4 h-4 text-emerald-600"></i>`;
+            btn.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600"></i><span class="text-emerald-600">Copied</span>`;
             lucide.createIcons();
             setTimeout(() => {
-                btn.innerHTML = `<i data-lucide="copy" class="w-4 h-4"></i>`;
+                btn.innerHTML = `<i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy</span>`;
                 lucide.createIcons();
             }, 2000);
         });
@@ -579,8 +709,8 @@
                 uploadSuccessContent.classList.remove('hidden');
 
                 btnSubmitAdmission.disabled = false;
-                btnSubmitAdmission.classList.remove('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
-                btnSubmitAdmission.classList.add('bg-blue-600', 'hover:bg-blue-700', 'text-white', 'shadow-lg', 'shadow-blue-500/25');
+                btnSubmitAdmission.classList.remove('bg-gray-200', 'text-gray-400', 'cursor-not-allowed');
+                btnSubmitAdmission.classList.add('btn-shimmer', 'bg-gradient-to-r', 'from-blue-600', 'to-indigo-600', 'hover:from-blue-700', 'hover:to-indigo-700', 'text-white', 'shadow-lg', 'shadow-blue-500/25', 'active:scale-[0.97]');
                 submitBtnText.textContent = "Submit Re-Admission Data";
             }
         });
@@ -620,14 +750,10 @@
             document.getElementById('receipt-date').textContent = nowStr;
             document.getElementById('rec-regid').textContent = selectedStudent["Registration ID"] || "REG-2026-001";
             document.getElementById('rec-name').textContent = selectedStudent["Student Name"] || "N/A";
-            
-            const schoolName = selectedStudent["Institution"] || "Fine Arts Academy";
-            document.getElementById('rec-institution').textContent = schoolName;
-            
+            document.getElementById('rec-institution').textContent = selectedStudent["Institution"] || "Fine Arts Academy";
             document.getElementById('rec-father').textContent = selectedStudent["Father's Name"] || "N/A";
             document.getElementById('rec-mother').textContent = selectedStudent["Mother's Name"] || "N/A";
             document.getElementById('rec-mobile').textContent = maskMobileNumber(selectedStudent["Mobile (WhatsApp)"]);
-
             document.getElementById('rec-session').textContent = `Session: ${currentSession}`;
             document.getElementById('rec-class').textContent = selectedStudent["Appearing Fine Arts Class"] || "N/A";
             document.getElementById('rec-subject').textContent = selectedStudent["Subject"] || "N/A";
@@ -646,8 +772,7 @@
                 console.log("Barcode generation fallback");
             }
 
-            screenPayment.classList.add('hidden');
-            screenSuccess.classList.remove('hidden');
+            switchScreen(screenPayment, screenSuccess);
         });
 
         document.getElementById('btn-download-receipt').addEventListener('click', () => {
@@ -673,12 +798,11 @@
             proofFileInput.value = "";
             
             btnSubmitAdmission.disabled = true;
-            btnSubmitAdmission.classList.add('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
-            btnSubmitAdmission.classList.remove('bg-blue-600', 'hover:bg-blue-700', 'text-white', 'shadow-lg', 'shadow-blue-500/25');
+            btnSubmitAdmission.classList.add('bg-gray-200', 'text-gray-400', 'cursor-not-allowed');
+            btnSubmitAdmission.classList.remove('btn-shimmer', 'bg-gradient-to-r', 'from-blue-600', 'to-indigo-600', 'hover:from-blue-700', 'hover:to-indigo-700', 'text-white', 'shadow-lg', 'shadow-blue-500/25', 'active:scale-[0.97]');
             submitBtnText.textContent = "Upload Proof to Submit";
 
-            screenSuccess.classList.add('hidden');
-            screenSearch.classList.remove('hidden');
+            switchScreen(screenSuccess, screenSearch);
         });
 
         window.addEventListener('DOMContentLoaded', fetchSheetData);
